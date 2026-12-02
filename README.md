@@ -56,3 +56,12 @@ Uji lokal: `npx serve .`
 - `akun.html`: payload realtime profil langsung dipakai (fetch ulang hanya cadangan).
 - `<link rel="preconnect">` ke host Supabase di semua halaman agar fetch/WebSocket pertama lebih cepat.
 - Syarat sisi server (tidak ada di repo): tabel `g`, `profil`, `history` harus ada di publication `supabase_realtime`. Cek: `select tablename from pg_publication_tables where pubname='supabase_realtime';`
+
+## Android TWA / tampilan native
+- Digital Asset Links tersedia langsung di `/.well-known/assetlinks.json` dan salinan root `assetlinks.json`.
+- `assetlinks.json` diselaraskan dengan identitas paket pada AAB yang disertakan: `app.vercel.gopayindonesiaby_gojek.twa`, serta SHA-256 sertifikat APK yang diperiksa dari paket Android.
+- Pastikan domain deploy tetap `gopayindonesiaby-gojek.vercel.app` (domain yang tertanam pada AAB). Domain berbeda perlu dibuatkan Digital Asset Links dan konfigurasi TWA yang sesuai.
+- `manifest.webmanifest` memakai warna hitam untuk theme/splash agar konsisten dengan shell aplikasi; cache service worker dinaikkan ke `app-runtime-19` agar aset baru diambil.
+- Setelah deploy, verifikasi URL `https://gopayindonesiaby-gojek.vercel.app/.well-known/assetlinks.json` harus mengembalikan JSON (HTTP 200), bukan halaman HTML atau redirect.
+- Verifikasi TWA menghilangkan UI browser/URL bar. Warna dan perilaku status bar/navigation bar Android tetap dipengaruhi konfigurasi TWA/Android dan versi Android; `assetlinks.json` sendiri tidak dapat mengubahnya.
+- Jika aplikasi dipublikasikan melalui Google Play App Signing, tambahkan juga SHA-256 **App signing certificate** dari Play Console ke `sha256_cert_fingerprints` (sertifikat Play dapat berbeda dari sertifikat APK lokal/upload).
