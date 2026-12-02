@@ -72,3 +72,5 @@ Uji lokal: `npx serve .`
 - Jika memakai Play App Signing, tambahkan SHA-256 *App signing certificate* dari Play Console ke `sha256_cert_fingerprints`.
 - Setelah deploy, hapus data aplikasi / uninstall lalu pasang ulang (Chrome menyimpan hasil verifikasi lama).
 - Cache SW dinaikkan ke `app-runtime-20`.
+- `assetlinks.json` diselaraskan dengan paket PWABuilder terbaru (`GoPay.apk/.aab`): SHA-256 sertifikat penanda tangan `4B:76:D9:...:41:98` ditambahkan (fingerprint lama `A9:83:...` dipertahankan). Fingerprint yang tidak cocok dengan keystore pembuat APK = toolbar muncul.
+- Berkas `signing.keystore` dan `signing-key-info.txt` bersifat rahasia: jangan di-commit ke repo.
