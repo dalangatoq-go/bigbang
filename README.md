@@ -65,3 +65,10 @@ Uji lokal: `npx serve .`
 - Setelah deploy, verifikasi URL `https://gopayindonesiaby-gojek.vercel.app/.well-known/assetlinks.json` harus mengembalikan JSON (HTTP 200), bukan halaman HTML atau redirect.
 - Verifikasi TWA menghilangkan UI browser/URL bar. Warna dan perilaku status bar/navigation bar Android tetap dipengaruhi konfigurasi TWA/Android dan versi Android; `assetlinks.json` sendiri tidak dapat mengubahnya.
 - Jika aplikasi dipublikasikan melalui Google Play App Signing, tambahkan juga SHA-256 **App signing certificate** dari Play Console ke `sha256_cert_fingerprints` (sertifikat Play dapat berbeda dari sertifikat APK lokal/upload).
+
+### Perbaikan toolbar TWA
+- Penyebab toolbar/URL bar muncul: `/.well-known/assetlinks.json` tidak ada di proyek (hanya salinan di root `/assetlinks.json`), sehingga Digital Asset Links gagal terverifikasi dan Chrome menampilkan Custom Tab. Sekarang ada `.well-known/assetlinks.json` **dan** rewrite di `vercel.json` sebagai cadangan.
+- Cek setelah deploy: buka `https://gopayindonesiaby-gojek.vercel.app/.well-known/assetlinks.json` -> harus JSON (HTTP 200, tanpa redirect).
+- Jika memakai Play App Signing, tambahkan SHA-256 *App signing certificate* dari Play Console ke `sha256_cert_fingerprints`.
+- Setelah deploy, hapus data aplikasi / uninstall lalu pasang ulang (Chrome menyimpan hasil verifikasi lama).
+- Cache SW dinaikkan ke `app-runtime-20`.
