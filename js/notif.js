@@ -47,7 +47,8 @@
     'background:#e9edf0;color:#15181b;box-shadow:0 8px 24px rgba(0,0,0,.35);font:600 12.5px/1.35 "Plus Jakarta Sans",system-ui,sans-serif;' +
     'transform:translateY(-130%);opacity:0;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s;cursor:pointer}' +
     '.gpn.on{transform:translateY(0);opacity:1}' +
-    '.gpn i{flex:none;width:30px;height:30px;border-radius:9px;background:#00aed6;display:grid;place-items:center;color:#fff;font:800 13px/1 "Plus Jakarta Sans",system-ui,sans-serif;font-style:normal}' +
+    '.gpn i{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;overflow:hidden;font-style:normal}' +
+    '.gpn i img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit}' +
     '.gpn b{display:block;font-size:11px;font-weight:700;color:#5b646b;margin-bottom:1px}' +
     '.gpn span{display:block;word-break:break-word}' +
     '.gpn button{flex:none;border:0;border-radius:10px;padding:7px 11px;background:#00aed6;color:#fff;font:700 12px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}' +
@@ -55,7 +56,7 @@
   document.head.appendChild(st);
 
   function info(teks) {
-    if (GP.say) GP.say(teks); else banner('<i>G</i><div><span>' + esc(teks) + '</span></div>', 3500, null);
+    if (GP.say) GP.say(teks); else banner('<i><img src="/icons/icon-192.png" alt=""></i><div><span>' + esc(teks) + '</span></div>', 3500, null);
   }
 
   function tutup() {
@@ -95,7 +96,7 @@
     if (!teks) return;
     if (!document.hidden) {
       if (window.GPBunyi) window.GPBunyi();
-      banner('<i>G</i><div><b>' + esc(judul || 'GoPay') + '</b><span>' + esc(teks) + '</span></div>', TAMPIL_MS, function () {
+      banner('<i><img src="/icons/icon-192.png" alt=""></i><div><b>' + esc(judul || 'GoPay') + '</b><span>' + esc(teks) + '</span></div>', TAMPIL_MS, function () {
         tutup();
         if (HALAMAN_RIWAYAT && location.pathname.slice(-HALAMAN_RIWAYAT.length) !== HALAMAN_RIWAYAT) location.href = HALAMAN_RIWAYAT;
       });
@@ -138,7 +139,7 @@
   }
   function tawarkan() {
     if (!bolehTawar() || bannerEl) return;
-    var el = banner('<i>G</i><div><b>Notifikasi</b><span>Aktifkan agar transaksi langsung terbunyi dan muncul di perangkat ini.</span></div>' +
+    var el = banner('<i><img src="/icons/icon-192.png" alt=""></i><div><b>Notifikasi</b><span>Aktifkan agar transaksi langsung terbunyi dan muncul di perangkat ini.</span></div>' +
       '<button type="button" data-a="ya">Aktifkan</button><button type="button" class="q" data-a="nanti">Nanti</button>', 0, null);
     el.addEventListener('click', function (e) {
       var a = e.target && e.target.getAttribute && e.target.getAttribute('data-a');
