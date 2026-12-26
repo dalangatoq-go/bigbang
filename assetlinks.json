@@ -5,9 +5,9 @@
     ],
     "target": {
       "namespace": "android_app",
-      "package_name": "app.vercel.bigbang_three.twa",
+      "package_name": "app.vercel.gopayindonesia_by_gojek.twa",
       "sha256_cert_fingerprints": [
-        "6F:69:B4:AD:FF:FD:28:A6:6E:22:25:FB:E6:A3:4C:DA:55:F6:BF:F4:BD:36:BA:F4:C0:B7:6D:DC:2F:87:EC:EC"
+        "40:D4:4E:11:03:1B:0B:F4:D1:88:2E:93:BE:74:26:9B:FB:A3:3C:F5:A3:7E:B6:DD:F7:73:A0:13:E1:17:37:4F"
       ]
     }
   }
