@@ -1,9 +1,26 @@
 /* Pendaftaran notifikasi push — muat setelah library Supabase, mis. <script src="push.js"></script>
-   Panggil aktifkanNotifikasi() dari KLIK tombol (izin notifikasi wajib dari aksi pengguna). */
+   Panggil aktifkanNotifikasi() dari KLIK tombol (izin notifikasi wajib dari aksi pengguna).
+
+   Catatan "notifikasi tampil sebagai app, bukan browser": ini ditentukan Android berdasarkan
+   APAKAH SITUS SUDAH TERPASANG (WebAPK/TWA) saat notifikasi tampil, bukan oleh opsi `icon`/`badge`
+   di showNotification (lihat sw.js) — itu sudah benar sejak awal. Selama diaktifkan dari tab
+   browser biasa, Android selalu menandai notifikasi dengan identitas Chrome ("via domain", ikon
+   Chrome), apa pun isi payload-nya. Karena itu aktifkanNotifikasi() di bawah menolak berjalan bila
+   halaman belum berjalan dalam mode terpasang (standalone()), supaya langganan push baru hanya
+   dibuat dari konteks yang sudah akan menampilkan notifikasi sebagai aplikasi GoPay. */
 (function () {
   var SB_URL = 'https://erspkduznzrntfzchdbk.supabase.co';
   var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVyc3BrZHV6bnpybnRmemNoZGJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ4MTIyNDYsImV4cCI6MjExMDM4ODI0Nn0.L3nQicgSXr8j_ctjRC8RxPZLSpHj71tLXljfmA3vy6I'; // anon key publik, sama seperti yang dipakai halaman lain
   var VAPID_PUBLIC = 'BEQJYDGKYGWcZfCyEhLO8-ib3MB9Kc6GVh8L0OEb8OqjvJCkNFdJTji6bLfQClQl0FSOyRggFoPfnIehVKSFjYU';
+
+  // sama persis dengan standalone() di js/install.js — diduplikasi di sini karena push.js dimuat lebih dulu
+  function standalone() {
+    try {
+      if (['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].some(function (m) { return matchMedia('(display-mode: ' + m + ')').matches; })) return true;
+    } catch (_) {}
+    return navigator.standalone === true || (document.referrer || '').indexOf('android-app://') === 0;
+  }
+  window.GPStandalone = standalone;   // dipakai juga oleh js/notif.js untuk menyembunyikan tawaran "Aktifkan"
 
   if (!window.supabase) {   // library Supabase gagal dimuat (mis. CDN diblokir): jangan merusak halaman
     window.aktifkanNotifikasi = async function () { return { ok: false, alasan: 'Library Supabase belum termuat' }; };
@@ -29,6 +46,7 @@
 
   window.aktifkanNotifikasi = async function () {
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) return { ok: false, alasan: 'Perangkat/browser belum mendukung notifikasi push' };
+    if (!standalone()) return { ok: false, perluInstall: true, alasan: 'Pasang GoPay ke layar utama dulu, baru aktifkan notifikasi dari sana — supaya notifikasi tampil sebagai aplikasi GoPay, bukan browser.' };
     var izin = await Notification.requestPermission();
     if (izin !== 'granted') return { ok: false, alasan: 'Izin notifikasi ditolak' };
     var reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
