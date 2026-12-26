@@ -5,10 +5,10 @@
   "description": "Dompet digital: top up, transfer, dan bayar dari satu aplikasi.",
   "lang": "id",
   "dir": "ltr",
-  "start_url": "./",
+  "start_url": "/",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#000000",
+  "background_color": "#00AED6",
   "theme_color": "#000000",
   "categories": [
     "finance"
