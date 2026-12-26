@@ -1036,6 +1036,21 @@ button.sb-row:active,.kmn-step:active,.kmn-banner:active{filter:brightness(1.12)
 #profile-screen [data-sb]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #profile-screen [data-sb]:active{filter:brightness(1.12)}
 </style>
+
+<style id="gp-brightness-css">
+#gp-brightness-overlay{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:2147482600;transition:opacity .12s linear}
+#gp-brightness-panel{position:fixed;left:14px;right:14px;bottom:14px;z-index:2147482601;max-width:460px;margin:0 auto;padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px));border:1px solid rgba(255,255,255,.1);border-radius:23px;background:#191d20;color:#f5f7f8;box-shadow:0 18px 55px rgba(0,0,0,.55);font-family:Inter,system-ui,sans-serif}
+#gp-brightness-panel[hidden]{display:none!important}
+#gp-brightness-panel .gb-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+#gp-brightness-panel .gb-title{font-size:17px;font-weight:750;letter-spacing:-.3px}
+#gp-brightness-panel .gb-close{width:36px;height:36px;border:0;border-radius:50%;background:#2a3034;color:#e9edef;font-size:22px;line-height:1;display:grid;place-items:center}
+#gp-brightness-panel .gb-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;font-size:13px;color:#c5cbd0}
+#gp-brightness-panel .gb-value{font-size:19px;font-weight:750;color:#fff;font-variant-numeric:tabular-nums}
+#gp-brightness-panel input[type=range]{display:block;width:100%;height:30px;margin:0 0 20px;accent-color:#00aed6;cursor:pointer;touch-action:pan-y}
+#gp-brightness-panel .gb-actions{display:flex;gap:10px}
+#gp-brightness-panel .gb-reset{width:100%;min-height:44px;border:1px solid rgba(255,255,255,.16);border-radius:13px;background:#292f33;color:#fff;font:650 13px Inter,system-ui,sans-serif}
+@media(min-width:600px){#gp-brightness-panel{bottom:24px}}
+</style>
 </head>
 <body data-tab="Beranda">
 <script id="gpl-js">/* loader.js — loader cincin 4 warna (biru, hijau, pink, kuning), berputar di tengah layar polos.
@@ -2100,5 +2115,40 @@ $('#sw').addEventListener('click',function(){var l=document.body.classList.toggl
 </script>
 <script src="update.js"></script>
 <script src="js/install.js"></script>
+
+<div id="gp-brightness-overlay" aria-hidden="true"></div>
+<section id="gp-brightness-panel" role="dialog" aria-modal="true" aria-labelledby="gp-brightness-title" hidden>
+  <div class="gb-head"><div class="gb-title" id="gp-brightness-title">Kecerahan Tampilan</div><button class="gb-close" type="button" aria-label="Tutup">×</button></div>
+  <div class="gb-line"><span>Sesuaikan kecerahan aplikasi</span><output class="gb-value" id="gp-brightness-value">100%</output></div>
+  <input id="gp-brightness-slider" type="range" min="35" max="100" step="1" value="100" aria-label="Kecerahan tampilan aplikasi">
+  <div class="gb-actions"><button class="gb-reset" type="button">Atur Ulang</button></div>
+</section>
+<script id="gp-brightness-js">
+(function(){
+  'use strict';
+  var KEY='gp_visual_brightness',min=35,max=100,overlay=document.getElementById('gp-brightness-overlay'),panel=document.getElementById('gp-brightness-panel');
+  var slider=document.getElementById('gp-brightness-slider'),value=document.getElementById('gp-brightness-value');
+  if(!overlay||!panel||!slider||!value)return;
+  function clamp(n){n=Number(n);return isFinite(n)?Math.max(min,Math.min(max,Math.round(n))):max}
+  function read(){try{var v=localStorage.getItem(KEY);return v===null?max:clamp(v)}catch(_){return max}}
+  var current=read(),opened=false;
+  function apply(n,save){current=clamp(n);var opacity=(max-current)/100;overlay.style.opacity=String(opacity);slider.value=String(current);value.textContent=current+'%';if(save){try{localStorage.setItem(KEY,String(current))}catch(_){}}}
+  function open(){if(opened)return;opened=true;apply(current,false);panel.hidden=false;overlay.style.pointerEvents='auto';}
+  function close(){if(!opened)return;opened=false;panel.hidden=true;overlay.style.pointerEvents='none';}
+  apply(current,false);
+  slider.addEventListener('input',function(){apply(slider.value,true)});
+  panel.querySelector('.gb-reset').addEventListener('click',function(){apply(max,true)});
+  panel.querySelector('.gb-close').addEventListener('click',close);
+  overlay.addEventListener('click',close);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&opened)close()});
+  /* Tangani pada fase capture agar aksi menu lama pada kartu ini tidak ikut berjalan. */
+  window.addEventListener('click',function(e){
+    var card=e.target&&e.target.closest?e.target.closest('.it'):null;
+    if(!card||!card.querySelector('span'))return;
+    if(card.querySelector('span').textContent.trim()!=='Tiket Bioskop')return;
+    e.preventDefault();e.stopImmediatePropagation();open();
+  },true);
+})();
+</script>
 </body>
 </html>
